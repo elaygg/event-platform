@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2 class="section-title">Admin Dashboard</h2>
+
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    <ul class="flash-messages-success">
+    {% for message in messages %}
+      <li>{{ message }}</li>
+    {% endfor %}
+    </ul>
+  {% endif %}
+{% endwith %}
+
+<div class="card" style="margin-bottom: 2rem;">
+    <h3>Manage Categories</h3>
+    <form action="/admin/category/new" method="POST" class="action-buttons">
+        <input type="text" name="name" class="search-input" placeholder="New Category Name" required>
+        <button type="submit" class="btn" style="margin-top: 0;">Add Category</button>
+    </form>
+    <p><strong>Existing:</strong> 
+        {% for cat in categories %}{{ cat.name }}{% if not loop.last %}, {% endif %}{% endfor %}
+    </p>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: center;">
+    <h3 class="dashboard-subtitle">Manage Events</h3>
+    <a href="/admin/event/new" class="btn">Create New Event</a>
+</div>
+
+<div class="events-grid">
+    {% for event in events %}
+    <div class="card">
+        <h3>{{ event.title }}</h3>
+        <p><strong>Date:</strong> {{ event.date_time.strftime('%d.%m.%Y, %H:%M') }}</p>
+        
+        <details style="margin: 1rem 0; cursor: pointer;">
+            <summary><strong>Registered Users ({{ event.registrations.count() }})</strong></summary>
+            <ul style="margin-top: 0.5rem; padding-left: 1.5rem;">
+                {% for reg in event.registrations %}
+                    <li>{{ reg.user.username }} ({{ reg.user.email }})</li>
+                {% else %}
+                    <li>No registrations yet.</li>
+                {% endfor %}
+            </ul>
+        </details>
+
+        <div class="action-buttons">
+            <a href="/admin/event/{{ event.id }}/edit" class="btn">Edit</a>
+            <form action="/admin/event/{{ event.id }}/delete" method="POST" class="inline-form" onsubmit="return confirm('Are you sure you want to delete this event?');">
+                <button type="submit" class="btn btn-danger">Delete</button>
+            </form>
+        </div>
+    </div>
+    {% else %}
+    <p>No events found.</p>
+    {% endfor %}
+</div>
+{% endblock %}

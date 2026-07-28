@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="hero">
+            <h2>Welcome!</h2>
+            <p>This is the best platform for creating, searching and participating in cool events: workshops, meetups and sport meetings.</p>
+        </section>
+
+        <section class="featered-events">
+            <h2 class="section-title">Popular Events</h2>
+            <div class="events-grid">
+                {% for event in events %}
+                <div class="card">
+                    <h3> {{ event.title }} </h3>
+                    <p><strong>Date: </strong> {{ event.date_time.strftime('%d.%m.%Y, %H:%M') }} </p>
+                    <p><strong>Place: </strong> {{ event.location }} </p>
+                    <p> {{ event.description }} </p>
+                    <a href="/event/{{ event.id }}" class="btn">More</a>
+                </div>
+        {% else %}
+        <p>No Events.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

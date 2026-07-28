@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2 class="section-title">All Events</h2>
+
+<div class="search-container">
+    <form action="/events" method="GET">
+        <input type="text" name="search" placeholder="search by name..." class="search-input">
+        <button type="submit" class="btn">Search</button>
+    </form>
+</div>
+
+<div class="events-grid">
+    {% for event in events %}
+    <div class="card">
+        <h3>{{ event.title }}</h3>
+        <p><strong>Date: </strong>{{ event.date_time.strftime('%d.%m.%Y, %H:%M') }}</p>
+        <p><strong>Place: </strong>{{ event.location }}</p>
+        <a href="/event/{{ event.id }}" class="btn">More</a>
+    </div>
+    {% else %}
+    <p>No Events.</p>
+    {% endfor %}
+</div>
+{% endblock %}

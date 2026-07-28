@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card narrow-card">
+    <h2 class="section-title auth-title">
+        {% if event %}Edit Event{% else %}Create New Event{% endif %}
+    </h2>
+
+    <form method="POST">
+        <div class="form-group">
+            <label>Title:</label>
+            <input type="text" name="title" class="search-input" value="{{ event.title if event else '' }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label>Category:</label>
+            <select name="category" class="search-input" required>
+                {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if event and event.category.id == cat.id %}selected{% endif %}>
+                        {{ cat.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Date and Time:</label>
+
+            <input type="datetime-local" name="date_time" class="search-input" 
+                   value="{{ event.date_time.strftime('%Y-%m-%dT%H:%M') if event else '' }}" required>
+        </div>
+
+        <div class="form-group">
+            <label>Location:</label>
+            <input type="text" name="location" class="search-input" value="{{ event.location if event else '' }}" required>
+        </div>
+
+        <div class="form-group">
+            <label>Description:</label>
+            <textarea name="description" class="search-input" style="height: 100px; resize: vertical;" required>{{ event.description if event else '' }}</textarea>
+        </div>
+
+        <button type="submit" class="btn">Save Event</button>
+        <a href="/admin" class="btn" style="background: #95a5a6; margin-left: 10px;">Cancel</a>
+    </form>
+</div>
+{% endblock %}

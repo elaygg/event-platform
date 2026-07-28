@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2 class="section-title">My Dashboard</h2>
+<p>Welcome, <strong>{{ user.username }}</strong>!</p>
+
+<h3 class="dashboard-subtitle">My Events</h3>
+
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    <ul class="flash-messages">
+    {% for message in messages %}
+      <li>{{ message }}</li>
+    {% endfor %}
+    </ul>
+  {% endif %}
+{% endwith %}
+
+<div class="events-grid">
+    {% for reg in registrations %}
+    <div class="card">
+        <h3>{{ reg.event.title }}</h3>
+        <p><strong>Date:</strong> {{ reg.event.date_time.strftime('%d.%m.%Y, %H:%M') }}</p>
+        <p><strong>Place:</strong> {{ reg.event.location }}</p>
+        <p><strong>Registered on:</strong> {{ reg.registation_date.strftime('%d.%m.%Y') }}</p>
+        
+        <div class="action-buttons">
+            <a href="/event/{{ reg.event.id }}" class="btn">Details</a>
+            <form action="/cancel_registration/{{ reg.id }}" method="POST" class="inline-form">
+                <button type="submit" class="btn btn-danger">Cancel</button>
+            </form>
+        </div>
+    </div>
+    {% else %}
+    <p>You have not registered for any events yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}
