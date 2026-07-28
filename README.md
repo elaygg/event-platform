@@ -34,9 +34,9 @@ A full-stack monolithic web application built with Python and Flask that allows 
 
 4. **Initialize the database:**
 This command will set up the database tables and create a default administrator account for the platform.
-    *python init_db.py*
+   *python init_db.py*
 
-5. **Run the application:**
+6. **Run the application:**
     *python app.py*
 
 Default Admin Credentials:
