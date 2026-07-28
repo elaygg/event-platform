@@ -17,27 +17,27 @@ A full-stack monolithic web application built with Python and Flask that allows 
 ## Installation & Setup
 
 1. **Clone the repository:**
-    *git clone https://github.com/elaygg/event-platform.git*
-    *cd event-platform*
+    ```git clone https://github.com/elaygg/event-platform.git```
+    ```cd event-platform```
 
 3. **Create and activate a virtual environment:**
-    *python -m venv .venv*
+    ```python -m venv .venv```
 
     # On Windows:
-    *.venv\Scripts\activate*
+    ```.venv\Scripts\activate```
 
     # On macOS/Linux:
-    *source .venv/bin/activate*
+    ```source .venv/bin/activate```
 
 5. **Install dependencies:**
-  *pip install -r requirements.txt*
+   ```pip install -r requirements.txt```
 
 7. **Initialize the database:**
     This command will set up the database tables and create a default administrator account for the platform.
-    *python init_db.py*
+    ```python init_db.py```
 
 9. **Run the application:**
-    *python app.py*
+    ```python app.py```
 
 Default Admin Credentials:
 Username: admin
