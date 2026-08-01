@@ -5,3 +5,4 @@ events.db
 venv/
 .env
 .DS_Store
+structure.md
