@@ -32,7 +32,9 @@ A full-stack monolithic web application built with Python and Flask that allows 
     Open your browser and navigate to `http://localhost:5001`
 
 **Default Admin Credentials:**
+
 Username: admin
+
 Password: admin123
 
 ## Application Appearance
