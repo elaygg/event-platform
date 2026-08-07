@@ -14,32 +14,24 @@ A full-stack monolithic web application built with Python and Flask that allows 
 * **Database:** SQLite with Peewee ORM
 * **Frontend:** HTML5, CSS3, JavaScript (Jinja2 Templates)
 
-## Installation & Setup
+## Quick Start (Docker)
 
 1. **Clone the repository:**
-    ```git clone https://github.com/elaygg/event-platform.git```
-    ```cd event-platform```
+    ```bash
+    git clone https://github.com/elaygg/event-platform.git
+    cd event-platform
+    ```
 
-3. **Create and activate a virtual environment:**
-    ```python -m venv .venv```
+2. **Run with Docker Compose:**
+    ```bash
+    docker compose up --build
+    ```
 
-    # On Windows:
-    ```.venv\Scripts\activate```
+3. **Access the Application:**
+    
+    Open your browser and navigate to `http://localhost:5001`
 
-    # On macOS/Linux:
-    ```source .venv/bin/activate```
-
-5. **Install dependencies:**
-   ```pip install -r requirements.txt```
-
-7. **Initialize the database:**
-    This command will set up the database tables and create a default administrator account for the platform.
-    ```python init_db.py```
-
-9. **Run the application:**
-    ```python app.py```
-
-Default Admin Credentials:
+**Default Admin Credentials:**
 Username: admin
 Password: admin123
 
