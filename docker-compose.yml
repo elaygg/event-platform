@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    image: event_platform:latest
+    container_name: event_platform_app
+    ports:
+      - "5001:5000"
+    volumes:
+      - ./events.db:/app/events.db
+
+
