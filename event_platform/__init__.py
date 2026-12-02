@@ -1,7 +1,7 @@
-from flask import Flask
+from flask import Flask, session
 
 from .config import Config
-from .models import db
+from .models import User, db
 
 
 def create_app(test_config=None):
@@ -19,8 +19,27 @@ def create_app(test_config=None):
 
     db.init(app.config["DATABASE_PATH"])
 
-    from .routes import bp
+    @app.before_request
+    def open_db_connection():
+        db.connect(reuse_if_open=True)
 
-    app.register_blueprint(bp)
+    @app.teardown_request
+    def close_db_connection(exception):
+        if not db.is_closed():
+            db.close()
+
+    @app.context_processor
+    def inject_user():
+        # Makes `current_user` available in every template
+        user = None
+        if "user_id" in session:
+            user = User.get_or_none(User.id == session["user_id"])
+        return dict(current_user=user)
+
+    from . import admin, auth, events
+
+    app.register_blueprint(auth.bp)
+    app.register_blueprint(events.bp)
+    app.register_blueprint(admin.bp)
 
     return app
