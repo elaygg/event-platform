@@ -3,7 +3,8 @@
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    font-family: Arial, Helvetica, sans-serif;}
+    font-family: Arial, Helvetica, sans-serif;
+}
 
 body {
     background-color: #f4f7f6;
@@ -39,19 +40,27 @@ header a {
     color: #2c3e50;
 }
 
+.flash-error {
+    color: #e74c3c;
+}
+
+.flash-success {
+    color: #27ae60;
+}
+
 /*EVENTS GRID*/
 .events-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 1.5rem;
-    margin-top: 1rem
+    margin-top: 1rem;
 }
 
 .card {
     background: #fff;
     padding: 1.5rem;
     border-radius: 8px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
 }
 
 .card h3 {
@@ -123,7 +132,7 @@ header a {
 
 .auth-footer {
     margin-top: 1.5rem;
-    border-top: 1px solid #eee
+    border-top: 1px solid #eee;
 }
 
 /*MENU BUTTON*/
@@ -146,7 +155,7 @@ header a {
 .flash-messages-success {
     color: #27ae60;
     margin-bottom: 1rem;
-    padding-left: 1.5rem
+    padding-left: 1.5rem;
 }
 
 .registered-status {
@@ -157,7 +166,7 @@ header a {
 
 .dashboard-subtitle {
     margin-top: 2rem;
-    margin-bottom: 1rem
+    margin-bottom: 1rem;
 }
 
 .action-buttons {
@@ -166,7 +175,7 @@ header a {
     margin-top: 1rem;
 }
 
-.inline-form{
+.inline-form {
     margin: 0;
 }
 

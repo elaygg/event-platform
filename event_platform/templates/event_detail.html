@@ -1,0 +1,29 @@
+{% extends 'base.html' %} {% block content %}
+<div class="card narrow-card">
+    <h2 class="section-title">{{ event.title }}</h2>
+
+    <p><strong>Category:</strong> {{ event.category.name }}</p>
+    <p>
+        <strong>Date and time:</strong> {{ event.date_time.strftime('%d.%m.%Y,
+        %H:%M') }}
+    </p>
+    <p><strong>Place:</strong> {{ event.location }}</p>
+    <p><strong>Organizator:</strong> {{ event.organizer.username }}</p>
+
+    <hr class="divider" />
+
+    <p>{{ event.description }}</p>
+
+    <hr class="divider" />
+
+    {% if current_user %} {% if is_registered %}
+    <p class="registered-status">You are registered for this event.</p>
+    {% else %}
+    <form action="/event/{{ event.id }}/join" method="POST">
+        <button type="submit" class="btn">Register for the event</button>
+    </form>
+    {% endif %} {% else %}
+    <p><a href="/login">Login</a> to register for this event.</p>
+    {% endif %}
+</div>
+{% endblock %}

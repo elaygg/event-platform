@@ -39,9 +39,9 @@ Password: admin123
 
 ## Application Appearance
 
-![Registration](static/images/registration.png)
-![Main Page](static/images/main_page.png)
-![Admin Dashboard](static/images/admin_dashboard.png)
-![Admin Dashboard 2](static/images/admin_dashboard2.png)
-![Edit Event](static/images/edit_event.png)
-![User Dashboard](static/images/user_dashboard.png)
+![Registration](docs/images/registration.png)
+![Main Page](docs/images/main_page.png)
+![Admin Dashboard](docs/images/admin_dashboard.png)
+![Admin Dashboard 2](docs/images/admin_dashboard2.png)
+![Edit Event](docs/images/edit_event.png)
+![User Dashboard](docs/images/user_dashboard.png)

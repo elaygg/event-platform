@@ -1,16 +1,24 @@
-from peewee import *
 import datetime
-import os
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+from peewee import (
+    BooleanField,
+    CharField,
+    DateTimeField,
+    ForeignKeyField,
+    IntegerField,
+    Model,
+    SqliteDatabase,
+    TextField,
+)
 
-db_path = os.path.join(BASE_DIR, 'events.db')
+# The database file path is not known yet: create_app() passes it via db.init(...)
+db = SqliteDatabase(None)
 
-db = SqliteDatabase(db_path)
 
 class BaseModel(Model):
     class Meta:
         database = db
+
 
 class User(BaseModel):
     username = CharField(unique=True)
@@ -18,8 +26,10 @@ class User(BaseModel):
     password_hash = CharField()
     is_admin = BooleanField(default=False)
 
+
 class Category(BaseModel):
     name = CharField(unique=True)
+
 
 class Event(BaseModel):
     title = CharField()
@@ -30,12 +40,11 @@ class Event(BaseModel):
     organizer = ForeignKeyField(User, backref="organized_events")
     max_participants = IntegerField(null=True)
 
+
 class Registration(BaseModel):
     user = ForeignKeyField(User, backref="registrations")
     event = ForeignKeyField(Event, backref="registrations")
-    registation_date = DateTimeField(default=datetime.datetime.now)
+    registration_date = DateTimeField(default=datetime.datetime.now)
 
     class Meta:
-        indexes = (
-            (('user', 'event'), True),
-        )
+        indexes = ((("user", "event"), True),)
