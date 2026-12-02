@@ -36,10 +36,12 @@ def create_app(test_config=None):
             user = User.get_or_none(User.id == session["user_id"])
         return dict(current_user=user)
 
-    from . import admin, auth, events
+    from . import admin, auth, cli, events
 
     app.register_blueprint(auth.bp)
     app.register_blueprint(events.bp)
     app.register_blueprint(admin.bp)
+
+    app.cli.add_command(cli.init_db_command)
 
     return app
