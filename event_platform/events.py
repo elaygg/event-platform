@@ -1,5 +1,6 @@
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 
+from .decorators import login_required
 from .models import Event, Registration, User
 
 bp = Blueprint("events", __name__)
@@ -49,10 +50,8 @@ def event_detail(id):
 
 
 @bp.route("/event/<int:id>/join", methods=["POST"])
+@login_required
 def join_event(id):
-    if "user_id" not in session:
-        return redirect(url_for("auth.login"))
-
     event = Event.get_or_none(Event.id == id)
     user_id = session["user_id"]
 
@@ -62,18 +61,16 @@ def join_event(id):
         .exists()
     ):
         Registration.create(user=user_id, event=event)
-        flash("You have successfully registered for the event!")
+        flash("You have successfully registered for the event!", "success")
     else:
-        flash("You are alreay registered for this event.")
+        flash("You are alreay registered for this event.", "error")
 
     return redirect(url_for("events.event_detail", id=id))
 
 
 @bp.route("/dashboard")
+@login_required
 def dashboard():
-    if "user_id" not in session:
-        return redirect(url_for("auth.login"))
-
     user = User.get_by_id(session["user_id"])
 
     registrations = Registration.select().where(Registration.user == user)
@@ -82,13 +79,11 @@ def dashboard():
 
 
 @bp.route("/cancel_registration/<int:reg_id>", methods=["POST"])
+@login_required
 def cancel_registration(reg_id):
-    if "user_id" not in session:
-        return redirect(url_for("auth.login"))
-
     reg = Registration.get_or_none(Registration.id == reg_id)
     if reg and reg.user.id == session["user_id"]:
         reg.delete_instance()
-        flash("Registration cancelled.")
+        flash("Registration cancelled.", "success")
 
     return redirect(url_for("events.dashboard"))

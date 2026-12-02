@@ -14,7 +14,7 @@ def register():
         password = request.form["password"]
 
         if User.get_or_none((User.username == username) | (User.email == email)):
-            flash("A user with that name or email already exists!")
+            flash("A user with that name or email already exists!", "error")
             return redirect(url_for("auth.register"))
 
         hashed_pw = generate_password_hash(password)
@@ -39,7 +39,7 @@ def login():
             session["user_id"] = user.id
             return redirect(url_for("events.index"))
         else:
-            flash("Invalid user name or password!")
+            flash("Invalid user name or password!", "error")
             return redirect(url_for("auth.login"))
 
     return render_template("login.html")

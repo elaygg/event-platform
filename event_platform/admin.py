@@ -2,24 +2,15 @@ from datetime import datetime
 
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 
-from .models import Category, Event, Registration, User
+from .decorators import admin_required
+from .models import Category, Event, Registration
 
 bp = Blueprint("admin", __name__)
 
 
-def check_admin():
-    if "user_id" not in session:
-        return False
-    user = User.get_or_none(User.id == session["user_id"])
-    return user and user.is_admin
-
-
 @bp.route("/admin")
+@admin_required
 def admin_dashboard():
-    if not check_admin():
-        flash("Acess denied. Admins only.")
-        return redirect(url_for("events.index"))
-
     events = Event.select().order_by(Event.date_time.desc())
     categories = Category.select()
     return render_template(
@@ -29,10 +20,8 @@ def admin_dashboard():
 
 @bp.route("/admin/event/new", methods=["GET", "POST"])
 @bp.route("/admin/event/<int:id>/edit", methods=["GET", "POST"])
+@admin_required
 def edit_event(id=None):
-    if not check_admin():
-        return redirect(url_for("events.index"))
-
     event = Event.get_or_none(Event.id == id) if id else None
     categories = Category.select()
 
@@ -51,7 +40,7 @@ def edit_event(id=None):
             event.location = location
             event.category = category_id
             event.save()
-            flash("Event updated successfully!")
+            flash("Event updated successfully!", "success")
         else:
             Event.create(
                 title=title,
@@ -61,32 +50,28 @@ def edit_event(id=None):
                 category=category_id,
                 organizer=session["user_id"],
             )
-            flash("New event created!")
+            flash("New event created!", "success")
         return redirect(url_for("admin.admin_dashboard"))
 
     return render_template("admin/edit_event.html", event=event, categories=categories)
 
 
 @bp.route("/admin/event/<int:id>/delete", methods=["POST"])
+@admin_required
 def delete_event(id):
-    if not check_admin():
-        return redirect(url_for("events.index"))
-
     event = Event.get_or_none(Event.id == id)
     if event:
         Registration.delete().where(Registration.event == event).execute()
         event.delete_instance()
-        flash("Event deleted!")
+        flash("Event deleted!", "success")
     return redirect(url_for("admin.admin_dashboard"))
 
 
 @bp.route("/admin/category/new", methods=["POST"])
+@admin_required
 def add_category():
-    if not check_admin():
-        return redirect(url_for("events.index"))
-
     name = request.form["name"]
     if name:
         Category.get_or_create(name=name)
-        flash("Category added!")
+        flash("Category added!", "success")
     return redirect(url_for("admin.admin_dashboard"))
