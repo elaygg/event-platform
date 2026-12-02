@@ -1,27 +1,33 @@
 from datetime import datetime
 
-from flask import Flask, flash, redirect, render_template, request, session, url_for
+from flask import (
+    Blueprint,
+    flash,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 from werkzeug.security import check_password_hash, generate_password_hash
 
-import config
-from models import Category, Event, Registration, User, db
+from .models import Category, Event, Registration, User, db
 
-app = Flask(__name__)
-app.secret_key = config.SECRET_KEY
+bp = Blueprint("main", __name__)
 
 
-@app.before_request
+@bp.before_app_request
 def before_request():
-    db.connect()
+    db.connect(reuse_if_open=True)
 
 
-@app.after_request
-def after_request(response):
-    db.close()
-    return response
+@bp.teardown_app_request
+def teardown_request(exception):
+    if not db.is_closed():
+        db.close()
 
 
-@app.context_processor
+@bp.app_context_processor
 def inject_user():
     user = None
     if "user_id" in session:
@@ -29,13 +35,13 @@ def inject_user():
     return dict(current_user=user)
 
 
-@app.route("/")
+@bp.route("/")
 def index():
     featured_events = Event.select().order_by(Event.date_time).limit(3)
     return render_template("index.html", events=featured_events)
 
 
-@app.route("/events")
+@bp.route("/events")
 def events_list():
     query = Event.select()
 
@@ -50,7 +56,7 @@ def events_list():
     return render_template("events.html", events=all_events)
 
 
-@app.route("/register", methods=["GET", "POST"])
+@bp.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "POST":
         username = request.form["username"]
@@ -59,19 +65,19 @@ def register():
 
         if User.get_or_none((User.username == username) | (User.email == email)):
             flash("A user with that name or email already exists!")
-            return redirect(url_for("register"))
+            return redirect(url_for("main.register"))
 
         hashed_pw = generate_password_hash(password)
 
         user = User.create(username=username, email=email, password_hash=hashed_pw)
 
         session["user_id"] = user.id
-        return redirect(url_for("index"))
+        return redirect(url_for("main.index"))
 
     return render_template("register.html")
 
 
-@app.route("/login", methods=["GET", "POST"])
+@bp.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
         username = request.form["username"]
@@ -81,21 +87,21 @@ def login():
 
         if user and check_password_hash(user.password_hash, password):
             session["user_id"] = user.id
-            return redirect(url_for("index"))
+            return redirect(url_for("main.index"))
         else:
             flash("Invalid user name or password!")
-            return redirect(url_for("login"))
+            return redirect(url_for("main.login"))
 
     return render_template("login.html")
 
 
-@app.route("/logout")
+@bp.route("/logout")
 def logout():
     session.pop("user_id", None)
-    return redirect(url_for("index"))
+    return redirect(url_for("main.index"))
 
 
-@app.route("/event/<int:id>")
+@bp.route("/event/<int:id>")
 def event_detail(id):
     event = Event.get_or_none(Event.id == id)
     if not event:
@@ -117,10 +123,10 @@ def event_detail(id):
     )
 
 
-@app.route("/event/<int:id>/join", methods=["POST"])
+@bp.route("/event/<int:id>/join", methods=["POST"])
 def join_event(id):
     if "user_id" not in session:
-        return redirect(url_for("login"))
+        return redirect(url_for("main.login"))
 
     event = Event.get_or_none(Event.id == id)
     user_id = session["user_id"]
@@ -135,13 +141,13 @@ def join_event(id):
     else:
         flash("You are alreay registered for this event.")
 
-    return redirect(url_for("event_detail", id=id))
+    return redirect(url_for("main.event_detail", id=id))
 
 
-@app.route("/dashboard")
+@bp.route("/dashboard")
 def dashboard():
     if "user_id" not in session:
-        return redirect(url_for("login"))
+        return redirect(url_for("main.login"))
 
     user = User.get_by_id(session["user_id"])
 
@@ -150,17 +156,17 @@ def dashboard():
     return render_template("dashboard.html", user=user, registrations=registrations)
 
 
-@app.route("/cancel_registration/<int:reg_id>", methods=["POST"])
+@bp.route("/cancel_registration/<int:reg_id>", methods=["POST"])
 def cancel_registration(reg_id):
     if "user_id" not in session:
-        return redirect(url_for("login"))
+        return redirect(url_for("main.login"))
 
     reg = Registration.get_or_none(Registration.id == reg_id)
     if reg and reg.user.id == session["user_id"]:
         reg.delete_instance()
         flash("Registration cancelled.")
 
-    return redirect(url_for("dashboard"))
+    return redirect(url_for("main.dashboard"))
 
 
 def check_admin():
@@ -170,11 +176,11 @@ def check_admin():
     return user and user.is_admin
 
 
-@app.route("/admin")
+@bp.route("/admin")
 def admin_dashboard():
     if not check_admin():
         flash("Acess denied. Admins only.")
-        return redirect(url_for("index"))
+        return redirect(url_for("main.index"))
 
     events = Event.select().order_by(Event.date_time.desc())
     categories = Category.select()
@@ -183,11 +189,11 @@ def admin_dashboard():
     )
 
 
-@app.route("/admin/event/new", methods=["GET", "POST"])
-@app.route("/admin/event/<int:id>/edit", methods=["GET", "POST"])
+@bp.route("/admin/event/new", methods=["GET", "POST"])
+@bp.route("/admin/event/<int:id>/edit", methods=["GET", "POST"])
 def edit_event(id=None):
     if not check_admin():
-        return redirect(url_for("index"))
+        return redirect(url_for("main.index"))
 
     event = Event.get_or_none(Event.id == id) if id else None
     categories = Category.select()
@@ -218,35 +224,31 @@ def edit_event(id=None):
                 organizer=session["user_id"],
             )
             flash("New event created!")
-        return redirect(url_for("admin_dashboard"))
+        return redirect(url_for("main.admin_dashboard"))
 
     return render_template("admin/edit_event.html", event=event, categories=categories)
 
 
-@app.route("/admin/event/<int:id>/delete", methods=["POST"])
+@bp.route("/admin/event/<int:id>/delete", methods=["POST"])
 def delete_event(id):
     if not check_admin():
-        return redirect(url_for("index"))
+        return redirect(url_for("main.index"))
 
     event = Event.get_or_none(Event.id == id)
     if event:
         Registration.delete().where(Registration.event == event).execute()
         event.delete_instance()
         flash("Event deleted!")
-    return redirect(url_for("admin_dashboard"))
+    return redirect(url_for("main.admin_dashboard"))
 
 
-@app.route("/admin/category/new", methods=["POST"])
+@bp.route("/admin/category/new", methods=["POST"])
 def add_category():
     if not check_admin():
-        return redirect(url_for("index"))
+        return redirect(url_for("main.index"))
 
     name = request.form["name"]
     if name:
         Category.get_or_create(name=name)
         flash("Category added!")
-    return redirect(url_for("admin_dashboard"))
-
-
-if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=config.DEBUG)
+    return redirect(url_for("main.admin_dashboard"))

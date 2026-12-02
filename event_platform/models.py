@@ -2,9 +2,8 @@ import datetime
 
 from peewee import *
 
-import config
-
-db = SqliteDatabase(config.DATABASE_PATH)
+# The database file path is not known yet: create_app() passes it via db.init(...)
+db = SqliteDatabase(None)
 
 
 class BaseModel(Model):
