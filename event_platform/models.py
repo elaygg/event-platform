@@ -1,6 +1,15 @@
 import datetime
 
-from peewee import *
+from peewee import (
+    BooleanField,
+    CharField,
+    DateTimeField,
+    ForeignKeyField,
+    IntegerField,
+    Model,
+    SqliteDatabase,
+    TextField,
+)
 
 # The database file path is not known yet: create_app() passes it via db.init(...)
 db = SqliteDatabase(None)
@@ -35,7 +44,7 @@ class Event(BaseModel):
 class Registration(BaseModel):
     user = ForeignKeyField(User, backref="registrations")
     event = ForeignKeyField(Event, backref="registrations")
-    registation_date = DateTimeField(default=datetime.datetime.now)
+    registration_date = DateTimeField(default=datetime.datetime.now)
 
     class Meta:
         indexes = ((("user", "event"), True),)

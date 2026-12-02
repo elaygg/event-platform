@@ -34,7 +34,7 @@ def create_app(test_config=None):
         user = None
         if "user_id" in session:
             user = User.get_or_none(User.id == session["user_id"])
-        return dict(current_user=user)
+        return {"current_user": user}
 
     from . import admin, auth, cli, events
 

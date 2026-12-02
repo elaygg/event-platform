@@ -63,7 +63,7 @@ def join_event(id):
         Registration.create(user=user_id, event=event)
         flash("You have successfully registered for the event!", "success")
     else:
-        flash("You are alreay registered for this event.", "error")
+        flash("You are already registered for this event.", "error")
 
     return redirect(url_for("events.event_detail", id=id))
 
